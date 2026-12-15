@@ -19,7 +19,7 @@ int main(void){
     struct sockaddr_in Client_address;
     int ClientFd;
     socklen_t Clientlen = sizeof(Client_address);
-
+    
 
     while(1){
         printf("Server attivo chiunque puo farsi avanti\n");
@@ -31,7 +31,7 @@ int main(void){
         }
         
         printf("-----------------------------------------------------------------\n");
-        printf("---------------------------DASHBORD------------------------------\n");
+        printf("---------------------------DASHBOARD------------------------------\n");
         printf("---------------Scegli il comando da voler eseguire --------------\n");
         printf("1-Registra la prenotazione");
         

@@ -25,7 +25,7 @@ typedef struct {
     char ora_inizio[6];
     char ora_fine [6];
     Utente utente;
-    char descrizione[1000];
+    char note[1000];
     STATO stato;
 } prenotazione;
 
