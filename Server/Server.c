@@ -33,6 +33,9 @@ int main(void){
         } 
         else if (pid == 0){
             printf("\n Un client si e connesso al socket %d\n", ClientFd);
+                        
+
+
         }else
             close(ClientFd);
         }

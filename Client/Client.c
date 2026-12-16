@@ -15,7 +15,7 @@ int setupConnection(void);
 int main (void){
     int Client_socket_fd = setupConnection();
     int scelta = menu();   
-    printf("%d\n", scelta); 
+    printf("%d\n", scelta);
     close(Client_socket_fd);
     return(0);
 }
