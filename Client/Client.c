@@ -14,7 +14,9 @@ int setupConnection(void);
 
 int main (void){
     int Client_socket_fd = setupConnection();
-    
+    int scelta = menu();    
+    close(Client_socket_fd);
+    return(0);
 }
 
 int setupConnection(){

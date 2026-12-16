@@ -13,39 +13,36 @@ int setupconnectionServer(void);
 
 
 int main(void){
-    
-    int Server_fd = setupconnectionServer();
+    char *dashboard="Benvenuto nel nostro server\n";
 
+    int Server_fd = setupconnectionServer();
     struct sockaddr_in Client_address;
     int ClientFd;
     socklen_t Clientlen = sizeof(Client_address);
     
 
     while(1){
-        printf("Server attivo chiunque puo farsi avanti\n");
-        ClientFd = accept( Server_fd, (struct sockaddr *) &Client_address, &Clientlen); // Inserire dati client
-       
-        if (ClientFd == -1){
-        perror("errore accept :" );
-        exit(-1);
+        if ( (ClientFd = accept( Server_fd, (struct sockaddr *) &Client_address, &Clientlen)) == -1){
+            perror("errore accept :" );
+            exit(-1);
         }
-        
-        printf("-----------------------------------------------------------------\n");
-        printf("---------------------------DASHBOARD------------------------------\n");
-        printf("---------------Scegli il comando da voler eseguire --------------\n");
-        printf("1-Registra la prenotazione");
-        
+        int pid = fork();
+        if(pid == -1){
+            perror("Creazione del processo fallita\n: ");
+            exit(-1);
+        } 
+        else if (pid == 0){
+            printf("\n Un client si e connesso al socket %d\n", ClientFd);
+        }else
+            close(ClientFd);
         }
-        close(Server_fd);
         
 }
 
 int setupconnectionServer(){
      int ServerFd; 
     // definizione dei descrittori del server e del client
-
     struct sockaddr_in Server_address ;
-
     if ( (ServerFd = socket(AF_INET, SOCK_STREAM,0)) ==-1){
         perror("Errore creazione socket: ");
         exit(1);
@@ -63,7 +60,7 @@ int setupconnectionServer(){
         exit(-1);
     }
     
-    printf("Completamente della socket server \n");
+    printf("Creazione della socket server \n");
 
     return ServerFd;
 }
