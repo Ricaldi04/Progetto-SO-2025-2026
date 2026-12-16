@@ -4,6 +4,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include "./Headers/rete.h"
 #include "./Headers/Intestazioneclient.h"
 
 #define SERVERPORT 8080
@@ -12,11 +13,34 @@
 int setupConnection(void);
 
 int main (void){
-    int Client_socket_fd = setupConnection();
-    int scelta = menu();
-    printf("%d\n", scelta);
-    close(Client_socket_fd);
-    return(0);
+    int fd = setupConnection();
+    char risposta[512];
+    int scelta;
+
+    while ((scelta = menu()) != 3) {
+     const char *comando;
+
+     switch(scelta) {
+         case 1:
+             comando = "NEW";
+             break;
+         case 2:
+             comando = "LIST";
+             break;
+         default:
+             continue;
+     }
+
+     if (invia(fd, comando) == -1 ||
+         ricevi(fd, risposta, sizeof(risposta)) == -1) {
+             puts("Connesione persa");
+             break;
+         }
+     printf("Risposta del server: %s\n", risposta);
+    }
+
+    close(fd);
+    return 0;
 }
 
 int setupConnection(){
