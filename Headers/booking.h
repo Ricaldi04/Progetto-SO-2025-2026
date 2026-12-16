@@ -1,7 +1,5 @@
 #define MAX_STR 50
 
-int login(void);
-
 typedef enum{
     STATO_ATTESA,
     STATO_APPROVATA,
