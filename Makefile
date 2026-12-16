@@ -2,8 +2,8 @@ CC = gcc
 CFLAGS = -Wall -Wextra -g
 
 CLIENT_SRC = $(wildcard Client/*.c)
-SERVER_SRC = $(wildcard Server/*.c)
-HEADERS = $(wildcard Headers/*.h Client/Header/*.h)
+SERVER_SRC = $(wildcard Server/*.c) Client/rete.c
+HEADERS = $(wildcard Headers/*.h Client/Headers/*.h)
 
 all: client_app server_app
 
@@ -16,4 +16,7 @@ server_app: $(SERVER_SRC) $(HEADERS)
 clean:
 	rm -f client_app server_app
 
-.PHONY: all clean
+rebuild: clean
+	$(MAKE) all
+
+.PHONY: all clean rebuild
