@@ -5,7 +5,7 @@
 #define RETE_C
 
 #include <stdio.h>
-#include <sys/socket.h>s
+#include <sys/socket.h>
 #include "Headers/rete.h"
 
 /*
