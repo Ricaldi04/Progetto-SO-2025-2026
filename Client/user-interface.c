@@ -14,4 +14,5 @@ int menu(){
     scanf("%d",&scelta);
     
     printf("Stampa finita\n");
+    return scelta;
 }

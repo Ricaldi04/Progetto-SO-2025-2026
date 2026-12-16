@@ -2,6 +2,7 @@
 #ifndef booking_h // controlla se bookinh.h è definito
 #define booking_h // definisce subito booking.h
 
+// HEAD
 #define MAX_STR 50
 #define MAX_NOTA 256
 
