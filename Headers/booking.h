@@ -1,33 +1,35 @@
-#define MAX_STR 50
+// Parte preprocessorale
+#ifndef booking_h // controlla se bookinh.h è definito
+#define booking_h // definisce subito booking.h
 
-int login(void);
+#define MAX_STR 50
+#define MAX_NOTA 256
 
 typedef enum{
-    STATO_ATTESA,
-    STATO_APPROVATA,
-    STATO_RIFIUTATA
+    STATO_ATTESA, // 0
+    STATO_APPROVATA, // 1
+    STATO_RIFIUTATA // 2
 } STATO;
 
-// 
-
 typedef enum{
-    User,
-    Admin,
-}RUOLO;
+    RUOLO_USER_STANDARD, // 0
+    RUOLO_ADMIN, // 1
+} RUOLO;
 
 typedef struct{
     char username [MAX_STR];
     char password [MAX_STR];
-    RUOLO ruoloUtente;
+    RUOLO ruolo; // standard o admin
 } UTENTE;
 
 typedef struct {
-    unsigned int ID_prenotazione;
+    unsigned int id_prenotazione;
     char data[11];
     char ora_inizio[6];
     char ora_fine [6];
-    UTENTE utente;
-    char note[1000];
+    char richiedente[MAX_STR]; // username basta per identificare paziente
+    char nota[MAX_NOTA];
     STATO stato;
-} prenotazione;
+} PRENOTAZIONE;
 
+#endif
