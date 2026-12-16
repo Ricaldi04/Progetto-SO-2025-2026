@@ -1,11 +1,9 @@
-
 CC = gcc
-
 CFLAGS = -Wall -Wextra -g -IHeaders -IClient/Headers
 
-# Eseguibili nelle rispettive cartelle
-CLIENT = Client/client_app
-SERVER = Server/server_app
+# Eseguibili nella cartella principale
+CLIENT = client_app
+SERVER = server_app
 
 # File sorgenti
 CLIENT_SRCS = $(wildcard Client/*.c)
@@ -15,33 +13,28 @@ SERVER_SRCS = Server/Server.c Client/rete.c
 CLIENT_OBJS = $(CLIENT_SRCS:.c=.o)
 SERVER_OBJS = $(SERVER_SRCS:.c=.o)
 
+HEADERS = $(wildcard Headers/*.h Client/Headers/*.h)
+
 .PHONY: all client server clean rebuild
 
-# Compila client e server
 all: $(CLIENT) $(SERVER)
 
-# Compila solo il client
 client: $(CLIENT)
 
-# Compila solo il server
 server: $(SERVER)
 
-# Link del client
 $(CLIENT): $(CLIENT_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-# Link del server
 $(SERVER): $(SERVER_OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-# Compilazione dei file .c in .o
-%.o: %.c
+%.o: %.c $(HEADERS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Elimina tutti i file .o e gli eseguibili
 clean:
 	find Client Server -type f -name "*.o" -delete
 	rm -f $(CLIENT) $(SERVER)
 
-# Pulisce e ricompila tutto
-rebuild: clean all
+rebuild: clean
+	$(MAKE) all

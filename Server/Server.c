@@ -41,7 +41,7 @@ int main(void){
             printf("Un client si è connesso al socket %d\n", ClientFd);
 
             char richiesta[512];
-            // Legge il clinet finché rimane collegato
+            // Legge il cliente finché rimane collegato
 
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
                 printf("Ricevuto: %s\n", richiesta);
@@ -72,7 +72,7 @@ int setupconnectionServer(void){
         exit(EXIT_FAILURE);
     }
 
-    // Riavvire il server sulla stessa porta
+    // Riavviare il server sulla stessa porta
     int si = 1;
     setsockopt(ServerFd, SOL_SOCKET, SO_REUSEADDR, &si, sizeof(si));
     memset(&Server_address, 0, sizeof(Server_address)); /* Scrive zero in tutti i byte della struct.

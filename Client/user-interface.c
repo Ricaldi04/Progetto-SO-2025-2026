@@ -11,8 +11,9 @@ int menu(){
     printf("3-Esci\n");
     printf("Fai la tua scelta\n");
     fflush(stdout);
-    scanf("%d",&scelta);
-    
+    if (scanf("%d",&scelta) != 1)
+        return 3;
+
     printf("Stampa finita\n");
     return scelta;
 }
