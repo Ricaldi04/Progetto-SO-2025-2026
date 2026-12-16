@@ -17,6 +17,7 @@ int main (void){
     int scelta = menu();   
     printf("%d\n", scelta);
     close(Client_socket_fd);
+    printf("finito");
     return(0);
 }
 
