@@ -1,6 +1,4 @@
 #include <stdio.h>
-#include <string.h>
-#include "../Headers/booking.h"
 
 int menu(){
     int scelta;

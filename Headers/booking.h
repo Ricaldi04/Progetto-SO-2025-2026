@@ -1,6 +1,6 @@
 // Parte preprocessorale
-#ifndef booking_h // controlla se bookinh.h è definito
-#define booking_h // definisce subito booking.h
+#ifndef BOOKING_H // controlla se bookinh.h è definito
+#define BOOKING_H // definisce subito booking.h
 
 // HEAD
 #define MAX_STR 50
