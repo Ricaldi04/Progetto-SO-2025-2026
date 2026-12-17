@@ -3,9 +3,9 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
-#include <string.h>
 #include <unistd.h>
-#include "./Header/Intestazioneclient.h"
+#include "./Headers/rete.h"
+#include "./Headers/Intestazioneclient.h"
 
 #define SERVERPORT 8080
 #define SERVERADDRESS "127.0.0.1"
@@ -15,9 +15,8 @@ int setupConnection(void);
 int main (void){
     int Client_socket_fd = setupConnection();
     int scelta = menu();   
-    printf("%d\n", scelta);
+    printf("%d\n", scelta); 
     close(Client_socket_fd);
-    printf("finito");
     return(0);
 }
 
