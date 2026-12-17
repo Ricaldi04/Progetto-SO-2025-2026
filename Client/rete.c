@@ -26,7 +26,7 @@ int ricevi(int fd, char *buf, size_t dim) {
     while (i + 1 < dim && recv(fd, &c, 1, 0) == 1) {
         if (c == '\n') {
             buf[i] = '\0';
-            return 0; // l'invio è riuscito
+            return 0; // Ricevuta una riga completa
         }
         buf[i++] = c;
     }
