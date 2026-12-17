@@ -37,8 +37,21 @@ int main(void){
             close(ClientFd);
         }
         else if (pid == 0){
-            printf("\n Un client si e connesso al socket %d\n", ClientFd);
-        }else
+            close(Server_fd); // Non deve accettare altri processi
+            printf("Un client si è connesso al socket %d\n", ClientFd);
+
+            char richiesta[512];
+            // Legge il cliente finché rimane collegato
+
+            while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
+                printf("Ricevuto: %s\n", richiesta);
+                if (invia (ClientFd, "OK") == -1) // Risposta provvisioria
+
+                    break;
+            }
+            close(ClientFd);
+            exit(0);
+        } else {
             close(ClientFd);
         }
     }
