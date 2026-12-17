@@ -45,13 +45,15 @@ int main(void){
 
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
                 printf("Ricevuto: %s\n", richiesta);
+
+                    
                 if (invia (ClientFd, "OK") == -1) // Risposta provvisioria
 
                     break;
             }
             close(ClientFd);
             exit(0);
-        } else {
+        }else {
             close(ClientFd);
         }
     }

@@ -18,6 +18,16 @@ typedef enum{
 } RUOLO;
 
 typedef struct{
+    int id;
+    char Nome[51];
+    char Cognome[51];
+    char CF[17];
+    char data_di_nascita[11];
+    char luogo_di_nascita[51];
+}ANAGRAFICA;
+
+typedef struct{
+    int id;
     char username [MAX_STR];
     char password [MAX_STR];
     RUOLO ruolo; // standard o admin

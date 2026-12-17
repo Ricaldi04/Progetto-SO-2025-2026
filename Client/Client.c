@@ -15,8 +15,12 @@ int setupConnection(void);
 int main (void){
     int fd = setupConnection();
     char risposta[512];
-    int scelta;
+    int id;
+    
+    
 
+
+/*
     while ((scelta = menu()) != 3) {
      const char *comando;
 
@@ -41,6 +45,7 @@ int main (void){
 
     close(fd);
     return 0;
+    */
 }
 
 int setupConnection(){
