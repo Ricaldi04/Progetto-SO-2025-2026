@@ -6,8 +6,8 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
-#include "autenticazione.h"
-#include "../Client/Headers/rete.h"
+#include "../generalHeaders/autenticazione.h"
+#include "../Client/clientHeaders/rete.h"
 
 #define SERVERPORT 8080
 
@@ -45,9 +45,14 @@ int main(void){
             // Legge dal cliente finché resta collegato
 
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
-                printf("Ricevuto: %s\n", richiesta);
-                if (invia (ClientFd, "OK") == -1) // Risposta provvisoria
+                char risposta[512] = "OK"; // Provvisoria per gli altri comandi
 
+                if (strncmp(richiesta, "REG|", 4) == 0)
+                    registra_utente(richiesta, risposta, sizeof(risposta));
+                else
+                    printf("Ricevuto: %s\n", richiesta); // REG non si stampa: ha la password
+
+                if (invia(ClientFd, risposta) == -1)
                     break;
             }
             close(ClientFd);
