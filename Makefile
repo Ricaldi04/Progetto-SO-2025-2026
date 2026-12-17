@@ -7,7 +7,7 @@ SERVER = server_app
 
 # File sorgenti
 CLIENT_SRCS = $(wildcard Client/*.c)
-SERVER_SRCS = Server/Server.c Client/rete.c
+SERVER_SRCS = $(wildcard Server/*.c) Client/rete.c
 
 # File oggetto nelle stesse cartelle dei sorgenti
 CLIENT_OBJS = $(CLIENT_SRCS:.c=.o)

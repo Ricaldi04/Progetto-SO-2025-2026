@@ -5,6 +5,7 @@
 // HEAD
 #define MAX_STR 50
 #define MAX_NOTA 256
+#define MAX_UTENTI 999
 
 typedef enum{
     STATO_ATTESA, // 0
@@ -18,9 +19,13 @@ typedef enum{
 } RUOLO;
 
 typedef struct{
+    int id;
     char username [MAX_STR];
     char password [MAX_STR];
-    RUOLO ruolo; // standard o admin
+    char codice_fiscale[17];
+    char data_nascita[11];  // GG-MM-AAAA
+    char luogo_nascita[MAX_STR];
+    RUOLO ruolo; // Standard o admin
 } UTENTE;
 
 typedef struct {

@@ -5,7 +5,7 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include "./Headers/rete.h"
-#include "./Headers/Intestazioneclient.h"
+#include "./Headers/intestazione_client.h"
 
 #define SERVERPORT 8080
 #define SERVERADDRESS "127.0.0.1"
@@ -33,7 +33,7 @@ int main (void){
 
      if (invia(fd, comando) == -1 ||
          ricevi(fd, risposta, sizeof(risposta)) == -1) {
-             puts("Connesione persa");
+             puts("Connessione persa");
              break;
          }
      printf("Risposta del server: %s\n", risposta);
