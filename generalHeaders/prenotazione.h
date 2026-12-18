@@ -20,6 +20,18 @@ typedef enum{
 
 typedef struct{
     int id;
+<<<<<<< HEAD:Headers/booking.h
+    char Nome[51];
+    char Cognome[51];
+    char CF[17];
+    char data_di_nascita[11];
+    char luogo_di_nascita[51];
+}ANAGRAFICA;
+
+typedef struct{
+    int id;
+=======
+>>>>>>> main:generalHeaders/prenotazione.h
     char username [MAX_STR];
     char password [MAX_STR];
     char codice_fiscale[17];
