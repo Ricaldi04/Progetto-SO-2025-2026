@@ -1,0 +1,168 @@
+Sistema di prenotazione visite mediche: documentazione
+
+1. Panoramica
+Sistema client-server in C per prenotare visite mediche. Il server ascolta sulla porta **8080** e, per ogni client che si collega, crea un **processo figlio dedicato** con `fork()`. Il client mostra un menu testuale e invia al server comandi in formato testo, una riga per volta.
+
+Stato attuale
+| Funzione | Stato |
+|---|---|
+| Registrazione utente | ✅ implementata |
+| Login | ❌ non implementato |
+| Prenotazioni (`NEW`, `LIST`) | ⚠️ stub: il server risponde sempre `OK` |
+| Funzioni amministratore | ❌ non implementate |
+
+L'unico stato condiviso tra i processi figli è il file `utenti.txt`, protetto con `flock()`.
+
+2. Struttura del progetto
+Progetto/
+├── Client/
+│   ├── client.c                 main del client, setupConnection()
+│   ├── interfaccia_client.c     menu, input da tastiera, validazione
+│   ├── rete.c                   invia / ricevi (usato ANCHE dal server)
+│   └── clientHeaders/
+│       ├── rete.h
+│       └── intestazione_client.h
+├── Server/
+│   ├── server.c                 main del server, fork per client
+│   └── autenticazione.c         registra_utente()
+└── generalHeaders/
+    ├── autenticazione.h
+    └── prenotazione.h           struct UTENTE, PRENOTAZIONE, enum
+Nota: `rete.c`/`rete.h` sono condivisi, ma vivono nella cartella del client. Il server li include con `../Client/clientHeaders/rete.h`.
+
+3. Come compilare ed eseguire
+Server
+gcc Server/server.c Server/autenticazione.c Client/rete.c -o server
+./server
+
+Client (in un altro terminale)
+gcc Client/client.c Client/interfaccia_client.c Client/rete.c -o client
+./client
+```
+
+Il server va avviato **dalla cartella in cui si vuole creare `utenti.txt`**, perché il file viene aperto con percorso relativo. Il client si collega a `127.0.0.1:8080`.
+
+4. Protocollo
+Ogni messaggio è **una riga di testo** terminata da `\n`, con campi separati da `|`.
+
+| Direzione | Messaggio | Stato |
+|---|---|---|
+| C→S | `REG\|username\|password\|luogo\|GG-MM-AAAA` | implementato |
+| S→C | `OK\|<id>` oppure `ERR\|<motivo>` | implementato |
+| C→S | `NEW`, `LIST` | stub: il server risponde `OK` |
+
+Formato di `utenti.txt` (una riga per utente):
+id|username|password|luogo|data_nascita|ruolo
+1000|mario|pw123|Roma|01-02-2000|0
+
+Ruolo: `0` = utente standard, `1` = admin. Gli ID partono da 1000.
+
+Risposte possibili alla registrazione:** `OK|id`, `ERR|Dati mancanti o troppo lunghi`, `ERR|Errore del server`, `ERR|Nome utente già in uso`, `ERR|ID esauriti`, `ERR|Salvataggio fallito`.
+
+5. Come collaborano i file
+1. L'utente sceglie "Registrati": `client.c` chiama `interfaccia_client.c`, che raccoglie e valida i dati.
+2. `client.c` invia la riga `REG|...` tramite `rete.c`.
+3. `server.c` (nel processo figlio) la riceve e la passa a `autenticazione.c`.
+4. `autenticazione.c` controlla, scrive su `utenti.txt` e risponde `OK|1000` oppure `ERR|motivo`.
+5. `server.c` rimanda la risposta e `client.c` la mostra all'utente.
+
+Client                                         Server (figlio)
+menu_accesso → fgets(stdin)
+chiedi_registrazione → snprintf
+invia → dprintf → write(fd) ───────────────►  ricevi → recv() 1 byte × N
+                                               strncmp "REG|" → registra_utente
+                                                 fopen(a+) → flock → fgets* → fprintf → fflush → fclose
+ricevi ◄─ recv() 1 byte × N ◄───────────────  invia → dprintf("OK|1000\n")
+printf("Il tuo ID è 1000")
+
+Dipendenze tra funzioni
+client.c ──► setupConnection()
+         ──► menu_accesso(), menu(), chiedi_registrazione()  [interfaccia_client.c]
+         ──► invia(), ricevi()                               [rete.c]
+
+interfaccia_client.c: leggi_scelta → leggi_riga
+                      chiedi_registrazione → chiedi_campo → leggi_riga
+                                           → data_valida
+
+server.c ──► setupconnectionServer()
+         ──► ricevi(), invia()           [Client/rete.c: condiviso]
+         ──► registra_utente()           [autenticazione.c] → campo_valido()
+
+6. I file
+
+6.1 `client.c` – il "direttore" del client
+A cosa serve: si collega al server, mostra il menu di accesso e poi la dashboard, usa `interfaccia_client.c` per parlare con l'utente e `rete.c` per parlare col server.
+
+Dettagli
+- `setupConnection()`: crea il socket TCP e fa `connect()` a `127.0.0.1:8080`. Se fallisce: `perror` + `exit(-1)`.
+- `main()`, due fasi:
+  - Accesso (`while menu_accesso() != 2`): `3` esce; `1` chiama `chiedi_registrazione`, poi `invia` e `ricevi`. Se uno dei due fallisce stampa "Connessione persa" e termina. Interpreta `OK|id` / `ERR|msg` con `strncmp`.
+  - Dashboard (`while menu() != 3`): `1` invia `NEW`, `2` invia `LIST`, poi stampa la risposta grezza.
+- Chiude il socket con `close(fd)` a fine programma.
+
+6.2 `interfaccia_client.c` – l'interfaccia testuale
+A cosa serve:** mostra i menu, legge la tastiera, controlla che i dati siano sensati (campi non vuoti, niente `|`, data valida con anni bisestili) e costruisce il comando `REG|nome|password|luogo|data`.
+
+Funzioni
+- `leggi_riga(buf, dim)` (static): fa `fflush(stdout)` e poi `fgets`. Toglie il `\n`; se la riga era più lunga del buffer scarta il resto e azzera `buf`, così il chiamante richiede l'input. Ritorna `-1` su EOF.
+- `chiedi_campo(domanda, buf, dim)` (static): ripete la domanda finché il valore non è vuoto e non contiene `|`.
+- `data_valida(s)` (static): richiede formato `GG-MM-AAAA` (10 caratteri), anno ≥ 1900, mese 1..12, giorno coerente col mese (gestisce i bisestili).
+- `chiedi_registrazione(comando, dim)`: chiede username, password, luogo, data (ripetuta finché valida) e compone il comando con `snprintf`. Lunghezza massima ≈ 165 byte, sempre < 512. Ritorna `-1` se l'input finisce.
+- `leggi_scelta()` (static): legge max 15 caratteri con `atoi`. EOF → `3` (esci). Input non numerico → `0`, ignorato.
+- `menu_accesso()`: 1-Registrati, 2-Dashboard (provvisorio), 3-Esci.
+- `menu()`: 1-Registra prenotazione, 2-Visualizza prenotazioni, 3-Esci.
+
+6.3 `intestazione_client.h`
+L'elenco pubblico delle funzioni dell'interfaccia: `menu()`, `menu_accesso()`, `chiedi_registrazione(char *comando, size_t dim)`. Serve a `client.c` per sapere cosa può chiamare.
+
+6.4 `server.c` – il "centralino"
+A cosa serve: aspetta connessioni e, per ognuna, crea un processo figlio che ascolta quel client. Una richiesta `REG|...` viene passata ad `autenticazione.c`; per qualsiasi altro comando risponde provvisoriamente `OK`.
+
+Dettagli
+- `setupconnectionServer()`: `socket`, `setsockopt(SO_REUSEADDR)`, `bind` su `INADDR_ANY:8080`, `listen(fd, 10)`. Ogni errore → `perror` + `exit`.
+- `main()`:
+  - `signal(SIGCHLD, SIG_IGN)`: su Linux i figli terminati vengono raccolti dal kernel (niente zombie).
+  - `signal(SIGPIPE, SIG_IGN)`: ereditato dai figli, quindi `invia` ritorna `-1` invece di uccidere il processo.
+  - Loop: `accept()` → `fork()`.
+    - Figlio: chiude il socket di ascolto; finché `ricevi() == 0` smista la richiesta (`REG|` → `registra_utente`, altrimenti stampa e risponde `OK`); a fine chiude e fa `exit(0)`.
+    - Padre: chiude il socket del client e torna ad `accept`.
+- Le richieste `REG` non vengono stampate perché contengono la password.
+- Dopo la `fork` ogni fd ha 2 riferimenti; la connessione si chiude davvero (FIN) quando entrambi i processi hanno fatto `close`.
+
+6.5 `autenticazione.c` / `autenticazione.h` – la "segreteria"
+A cosa serve: riceve la richiesta di registrazione, la controlla, verifica che lo username sia libero, assegna un ID progressivo (da 1000) e salva tutto in `utenti.txt`. Usa un lock sul file per evitare che due client si registrino insieme ricevendo lo stesso ID.
+
+`void registra_utente(char *richiesta, char *risposta, size_t dim)` (`richiesta` viene modificata da `strtok`)
+1. Tokenizza su `|`: salta `REG`, poi legge username, password, luogo, data.
+2. `campo_valido(s, max)`: non NULL, non vuoto, `strlen < max`. Se fallisce → `ERR|Dati mancanti o troppo lunghi`.
+3. `fopen("utenti.txt", "a+")` (lettura + append, crea il file se manca).
+4. `flock(LOCK_EX)`: lock esclusivo advisory e bloccante. Rende atomico il blocco "controlla duplicato → assegna ID → scrivi".
+5. `rewind` e scansione con `fgets`: se lo username esiste → `ERR|Nome utente già in uso`; intanto tiene il massimo ID.
+6. Se `ultimo_id >= 9999` → `ERR|ID esauriti`; altrimenti `id = ultimo_id + 1` (il primo è 1000). Ruolo sempre standard.
+7. `fseek(f, 0, SEEK_END)`, `fprintf`, `fflush`. Errore → `ERR|Salvataggio fallito`, altrimenti `OK|<id>`.
+8. `fclose` rilascia il lock.
+
+6.6 `rete.c` / `rete.h` – il "telefono" (condiviso)
+A cosa serve: permette a client e server di parlare lo stesso "linguaggio a righe". Due funzioni: `invia` e `ricevi`.
+
+`int invia(int fd, const char *riga)`
+- Scrive `riga` + `\n` con `dprintf`. Ritorna `0` se ok, `-1` altrimenti.
+- Se il peer ha chiuso la connessione arriva `SIGPIPE`: il server lo ignora, il client **no** (verrebbe terminato).
+- Non controlla che `riga` non contenga `\n`: il client lo impedisce, il server no.
+
+`int ricevi(int fd, char *buf, size_t dim)`
+- Legge un byte per volta con `recv` fino a `\n`, sostituisce il `\n` con `\0` e ritorna `0`.
+- Ritorna `-1` se: il peer ha chiuso, c'è un errore (incluso `EINTR`, non gestito), oppure la riga non sta nel buffer (con `dim = 512` al massimo 510 caratteri).
+- Se la riga è troppo lunga i byte restanti rimangono nel socket: **il chiamante deve chiudere la connessione**.
+- Costo: una syscall per byte (funzionale ma inefficiente).
+
+6.7 `prenotazione.h` – il "vocabolario dei dati"
+A cosa serve:** definisce come sono fatti un utente e una prenotazione. L'utente è usato, la prenotazione ancora no.
+
+| Elemento | Dettaglio |
+|---|---|
+| Costanti | `MAX_STR 50`, `MAX_NOTA 256`, `MAX_UTENTI 999` |
+| `enum STATO` | `ATTESA=0`, `APPROVATA=1`, `RIFIUTATA=2` |
+| `enum RUOLO` | `USER_STANDARD=0`, `ADMIN=1` |
+| `UTENTE` | `id`, `username[50]`, `password[50]`, `codice_fiscale[17]`, `data_nascita[11]`, `luogo_nascita[50]`, `ruolo` |
+| `PRENOTAZIONE` | `id_prenotazione`, `data[11]`, `ora_inizio[6]`, `ora_fine[6]`, `richiedente[50]`, `nota[256]`, `stato` |

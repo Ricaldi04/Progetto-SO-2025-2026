@@ -6,7 +6,8 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
-#include "../Client/Headers/rete.h"
+#include "../generalHeaders/autenticazione.h"
+#include "../Client/clientHeaders/rete.h"
 
 #define SERVERPORT 8080
 
@@ -37,23 +38,26 @@ int main(void){
             close(ClientFd);
         }
         else if (pid == 0){
-            close(Server_fd); // Non deve accettare altri processi
+            close(Server_fd); // Il figlio non accetta nuove connessioni
             printf("Un client si è connesso al socket %d\n", ClientFd);
 
             char richiesta[512];
-            // Legge il cliente finché rimane collegato
+            // Legge dal cliente finché resta collegato
 
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
-                printf("Ricevuto: %s\n", richiesta);
+                char risposta[512] = "OK"; // Provvisoria per gli altri comandi
 
-                    
-                if (invia (ClientFd, "OK") == -1) // Risposta provvisioria
+                if (strncmp(richiesta, "REG|", 4) == 0)
+                    registra_utente(richiesta, risposta, sizeof(risposta));
+                else
+                    printf("Ricevuto: %s\n", richiesta); // REG non si stampa: ha la password
 
+                if (invia(ClientFd, risposta) == -1)
                     break;
             }
             close(ClientFd);
             exit(0);
-        }else {
+        } else {
             close(ClientFd);
         }
     }
@@ -65,7 +69,7 @@ int main(void){
 int setupconnectionServer(void){
      int ServerFd;
 
-    // Definizione dei descrittori del server e del client
+    // Descrittore e indirizzo del server
     struct sockaddr_in Server_address ;
 
     // AF_INET = IPv4, SOCK_STREAM = TCP
@@ -96,6 +100,6 @@ int setupconnectionServer(void){
         exit(EXIT_FAILURE);
     }
 
-    printf("Creazione della socket server %d\n", SERVERPORT);
+    printf("Server in ascolto sulla porta: %d\n", SERVERPORT);
     return ServerFd;
 }
