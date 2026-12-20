@@ -79,18 +79,22 @@ static int leggi_scelta(void) {
 int menu_accesso(void) {
     printf("-------------ACCESSO-------------\n");
     printf("1-Registrati\n");
-    printf("2-Vai alla dashboard (provvisorio, poi sara' il login)\n");
+    printf("2-Login\n");
     printf("3-Esci\n");
     printf("Fai la tua scelta\n");
     return leggi_scelta();
 }
 
-int menu(void){
-    printf("---------------------------DASHBOARD-----------------------------\n");
-    printf("---------------Scegli il comando da voler eseguire --------------\n");
-    printf("1-Registra la prenotazione\n");
-    printf("2-Visualizza le prenotazioni\n");
-    printf("3-Esci\n");
-    printf("Fai la tua scelta\n");
-    return leggi_scelta();
+int login(char *buf, size_t dim){
+    char username[50], password[50];
+    printf("---------------------------LOGIN-----------------------------\n");
+    printf("---------------Inserisci i dati per il login-----------------\n");
+    if((chiedi_campo("Username", username, sizeof(username))) == -1 ||
+       (chiedi_campo("Username", password, sizeof(username))) == -1){
+        return -1;
+    }
+    snprintf(buf, dim, "LOG|%s|%s", username, password);
+    return 0;
+
+
 }
