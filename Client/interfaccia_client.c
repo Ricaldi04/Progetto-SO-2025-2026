@@ -90,7 +90,7 @@ int login(char *buf, size_t dim){
     printf("---------------------------LOGIN-----------------------------\n");
     printf("---------------Inserisci i dati per il login-----------------\n");
     if((chiedi_campo("Username", username, sizeof(username))) == -1 ||
-       (chiedi_campo("Username", password, sizeof(username))) == -1){
+       (chiedi_campo("Password", password, sizeof(username))) == -1){
         return -1;
     }
     snprintf(buf, dim, "LOG|%s|%s", username, password);

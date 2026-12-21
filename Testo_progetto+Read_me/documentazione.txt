@@ -172,5 +172,5 @@ A cosa serve:** definisce come sono fatti un utente e una prenotazione. L'utente
 |Aggiunta di memset in client
 |Ritocco sul SIGPIPE in client, in cui qust-ultimo non arriva nessun messaggio se il server cade improvissamente
 |Collegamento del database con il metodo di registrazione
-|
+|Rilasciare al client, l' id, username e la password 
 

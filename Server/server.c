@@ -49,6 +49,9 @@ int main(void){
 
                 if (strncmp(richiesta, "REG|", 4) == 0)
                     registra_utente(richiesta, risposta, sizeof(risposta));
+                else if((strncmp(richiesta, "LOG|", 4) == 0)){
+                    controlla_login(richiesta, risposta, sizeof(risposta)); 
+                }
                 else
                     printf("Ricevuto: %s\n", richiesta); // REG non si stampa: ha la password
 

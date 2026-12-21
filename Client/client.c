@@ -14,8 +14,9 @@
 
 int setupConnection(void);
 
-int main (void){
-    signal(SIGPIPE,SIG_IGN);
+int main(void)
+{
+    signal(SIGPIPE, SIG_IGN);
     int fd = setupConnection();
     char risposta[512];
     int scelta;
@@ -23,94 +24,114 @@ int main (void){
     int autenticato = 0;
 
     /* Menu di accesso: 2 passa alla dashboard, 3 esce */
-    while (!autenticato) {
+    while (!autenticato)
+    {
         scelta = menu_accesso();
-        switch(scelta)
+        switch (scelta)
         {
-            case 1: 
+        case 1:
             if (chiedi_registrazione(comando, sizeof(comando)) == -1)
-            break;
+                break;
 
             if (invia(fd, comando) == -1 ||
-            ricevi(fd, risposta, sizeof(risposta)) == -1) {
-            puts("Connessione persa");
-            close(fd);
-            return 1;
+                ricevi(fd, risposta, sizeof(risposta)) == -1)
+            {
+                puts("Connessione persa");
+                close(fd);
+                return 1;
             }
             if (strncmp(risposta, "OK|", 3) == 0)
-            printf("Registrazione completata! Il tuo ID è %s\n", risposta + 3);
+                {printf("Registrazione completata! Il tuo ID è %s\n", risposta + 3);
+                autenticato=1;}
             else if (strncmp(risposta, "ERR|", 4) == 0)
-            printf("Registrazione fallita: %s\n", risposta + 4);
+                printf("Registrazione fallita: %s\n", risposta + 4);
             else
-            printf("Risposta inattesa: %s\n", risposta);
+                printf("Risposta inattesa: %s\n", risposta);
             break;
 
-            case 2:
-                if((login(comando, sizeof(comando)) == -1)){
-                    printf("Errore nel login, ritorna al menu principale \n");
-                    break;
-                }
-
-
-                continue;
-            case 3:
+        case 2:
+            if ((login(comando, sizeof(comando)) == -1))
+            {
+                printf("Errore nel login, ritorna al menu principale \n");
+                break;
+            }
+            if (invia(fd, comando) == -1 || ricevi(fd, risposta, sizeof(risposta)) == -1)
+            {
+                puts("Connessione persa");
+                close(fd);
+                return 1;
+            }
+            if (strncmp(risposta, "OK|", 3) == 0){
+                printf("Login eseguito con successo! (%s)\n", risposta + 3);
+                autenticato = 1;
+                //metodo di mostrare il menu delle operazioni
+            }
+            else if (strncmp(risposta, "ERR|", 4) == 0)
+                printf("Login : %s\n", risposta + 4);
+            else
+                printf("Risposta inattesa: %s\n", risposta);
+            break;
+        case 3:
             close(fd);
             exit(0);
-
-            default:
-                printf("Carattere non valido, riprova per favore\n");
-                continue;
+        default:
+            printf("Carattere non valido, riprova per favore\n");
+            continue;
         }
-
     }
-/*
-    while ((scelta = menu()) != 3) {
-     const char *comando;
+    /*
+        while ((scelta = menu()) != 3) {
+         const char *comando;
 
-     switch(scelta) {
-         case 1:
-             comando = "NEW";
-             break;
-         case 2:
-             comando = "LIST";
-             break;
-         default:
-             continue;
-     }
-
-     if (invia(fd, comando) == -1 ||
-         ricevi(fd, risposta, sizeof(risposta)) == -1) {
-             puts("Connessione persa");
-             break;
+         switch(scelta) {
+             case 1:
+                 comando = "NEW";
+                 break;
+             case 2:
+                 comando = "LIST";
+                 break;
+             default:
+                 continue;
          }
-     printf("Risposta del server: %s\n", risposta);
-    }
-*/
+
+         if (invia(fd, comando) == -1 ||
+             ricevi(fd, risposta, sizeof(risposta)) == -1) {
+                 puts("Connessione persa");
+                 break;
+             }
+         printf("Risposta del server: %s\n", risposta);
+        }
+    */
+
+    printf("Se vedi questo messaggio vuol dire che ti sei autentica oppue registrata");
     close(fd);
     return 0;
 }
 
-int setupConnection(){
-int ClientSocket;
-struct sockaddr_in ServerAddress;
+int setupConnection()
+{
+    int ClientSocket;
+    struct sockaddr_in ServerAddress;
 
-if ((ClientSocket = socket(AF_INET, SOCK_STREAM, 0)) == -1 ){
-    perror("Errore di creazione socket ");
-    exit(EXIT_FAILURE);
-}
-memset(&ServerAddress, 0, sizeof(ServerAddress)); 
-// facendo cosi si azzera tutti i campi della struttura, per non avere problemi su altri so
+    if ((ClientSocket = socket(AF_INET, SOCK_STREAM, 0)) == -1)
+    {
+        perror("Errore di creazione socket ");
+        exit(EXIT_FAILURE);
+    }
+    memset(&ServerAddress, 0, sizeof(ServerAddress));
+    // facendo cosi si azzera tutti i campi della struttura, per non avere problemi su altri so
 
-ServerAddress.sin_family = AF_INET;
-ServerAddress.sin_port = htons(SERVERPORT);
-ServerAddress.sin_addr.s_addr = inet_addr(SERVERADDRESS);
+    ServerAddress.sin_family = AF_INET;
+    ServerAddress.sin_port = htons(SERVERPORT);
+    ServerAddress.sin_addr.s_addr = inet_addr(SERVERADDRESS);
 
-if( (connect(ClientSocket,(struct sockaddr *) &ServerAddress, sizeof(ServerAddress)))== -1){
-    perror("Connessione non stabilita ");
-    close(ClientSocket); // si deve chiudere comunque la socket, cosi che non rimanga aperta
-    exit(EXIT_FAILURE);
-}
+    if ((connect(ClientSocket, (struct sockaddr *)&ServerAddress, sizeof(ServerAddress))) == -1)
+    {
+        perror("Connessione non stabilita ");
+        close(ClientSocket); // si deve chiudere comunque la socket, cosi che non rimanga aperta
+        exit(EXIT_FAILURE);
+    }
 
-printf (" Utente connesso al server: %s \n", SERVERADDRESS);
-return ClientSocket;
+    printf(" Utente connesso al server: %s \n", SERVERADDRESS);
+    return ClientSocket;
 }

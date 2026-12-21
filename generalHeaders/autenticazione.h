@@ -8,5 +8,6 @@
  * e scrive in risposta "OK|id" oppure "ERR|motivo".
  */
 void registra_utente(char *richiesta, char *risposta, size_t dim);
+void controlla_login(char *richiesta, char *risposta, size_t dim);
 
 #endif

@@ -8,6 +8,34 @@
 #define ID_MIN 1000
 #define ID_MAX 9999
 
+static int riga_a_utente(const char *riga, UTENTE *u){
+    int id,ruolo;
+    char username[MAX_STR], password[MAX_STR], luogo[MAX_STR], data_di_nascita[MAX_STR];
+    if( sscanf(riga,"%d|%49[^|]|%49[^|]|%49[^|]|%49[^|]|%d",&id, username, password, luogo, data_di_nascita, ruolo) == -1){
+        return -1;
+    }
+    memset(u,0,sizeof(*u));
+    u->id = id;
+    u->ruolo = ruolo;
+    snprintf(u->username, sizeof(u->username), "%s", username);
+    snprintf(u->password, sizeof(u->password), "%s", password);
+    snprintf(u->luogo_nascita, sizeof(u->luogo_nascita), "%s", luogo);
+    snprintf(u->data_nascita, sizeof(u->data_nascita), "%s", data_di_nascita);
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Un campo è valido se non è vuoto
 static int campo_valido(const char *s, size_t max) {
     return s != NULL && s[0] !='\0' && strlen(s) < max;
@@ -90,6 +118,45 @@ void registra_utente(char *richiesta, char *risposta, size_t dim) {
     fclose(f);
 }
 
-void controlla_login(){
+void controlla_login(char *richiesta, char *risposta, size_t dim){
+    strtok(richiesta, "|"); // salta "LOG"
+    char *username = strtok(NULL, "|");
+    char *password = strtok(NULL, "|");
+     if (!campo_valido(username, MAX_STR) ||
+        !campo_valido(password, MAX_STR)){
+        snprintf(risposta, dim, "ERR|Dati mancanti o troppo lunghi");
+        return;
+        }
+    FILE *f = fopen(FILE_UTENTI, "a+"); // crea il file se non esiste
+    if (f == NULL) {
+        perror("Apertura file utenti");
+        snprintf(risposta, dim, "ERR|Errore nell' apertura del file");
+        return;
+    }
+    if (flock(fileno(f), LOCK_SH) == -1) {
+        perror("flock");
+        fclose(f);
+        snprintf(risposta, dim, "ERR|Errore del server");
+        return;
+    }
+    rewind(f);
+    char riga[256];
+    int id;
+    char check1[MAX_STR];
+    char check2[MAX_STR];
+    while (fgets(riga, sizeof(riga), f) != NULL){
+        if(sscanf(riga, "%d|%49[^|]|%49[^|]", &id, check1, check2) != 3)
+        continue;
+        if(strcmp(username,check1)){
+            if(strcmp(password, check2) == 0)
+                snprintf(risposta,dim, "OK|%d|%s", id,check1);
+            else
+                snprintf(risposta, dim, "ERR|Credenziali errate");
+                fclose(f);
+                return;    
+        }
+     snprintf(risposta,dim,"ERR|Credenziali errate!");
+     fclose(f);
+     return;
 
 }
