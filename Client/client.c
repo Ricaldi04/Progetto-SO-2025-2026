@@ -50,10 +50,16 @@ int main (void){
                     printf("Errore nel login, ritorna al menu principale \n");
                     break;
                 }
+
+
                 continue;
-            default:
+            case 3:
             close(fd);
             exit(0);
+
+            default:
+                printf("Carattere non valido, riprova per favore\n");
+                continue;
         }
 
     }
