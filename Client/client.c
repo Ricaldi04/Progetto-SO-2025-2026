@@ -5,6 +5,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <signal.h>
 #include "./clientHeaders/rete.h"
 #include "./clientHeaders/intestazione_client.h"
 
@@ -14,6 +15,7 @@
 int setupConnection(void);
 
 int main (void){
+    signal(SIGPIPE,SIG_IGN);
     int fd = setupConnection();
     char risposta[512];
     int scelta;

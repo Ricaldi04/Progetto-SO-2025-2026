@@ -36,12 +36,12 @@ static int chiedi_campo(const char *domanda, char *buf, size_t dim) {
 
 static int data_valida(const char *s) {
     int g, m, a, letti = 0;
-    if (strlen(s) != 10 || sscanf(s, "%2d-%2d-%4d%n", &g, &m, &a, &letti) != 3
-        || letti != 10)
+    if (strlen(s) != 11 && sscanf(s, "%2d-%2d-%4d%n", &g, &m, &a, &letti) != 3
+        && letti != 11)
         return 0;
     if (a < 1900 || m < 1 || m > 12 || g < 1)
         return 0;
-
+    
     int giorni[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     if ((a % 4 == 0 && a % 100 != 0) || a % 400 == 0)
         giorni[1] = 29;
