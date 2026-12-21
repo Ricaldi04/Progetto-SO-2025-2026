@@ -166,3 +166,11 @@ A cosa serve:** definisce come sono fatti un utente e una prenotazione. L'utente
 | `enum RUOLO` | `USER_STANDARD=0`, `ADMIN=1` |
 | `UTENTE` | `id`, `username[50]`, `password[50]`, `codice_fiscale[17]`, `data_nascita[11]`, `luogo_nascita[50]`, `ruolo` |
 | `PRENOTAZIONE` | `id_prenotazione`, `data[11]`, `ora_inizio[6]`, `ora_fine[6]`, `richiedente[50]`, `nota[256]`, `stato` |
+
+21 / 12 /2026
+|Gestione del client con inserimento dello switch per le scelte
+|Aggiunta di memset in client
+|Ritocco sul SIGPIPE in client, in cui qust-ultimo non arriva nessun messaggio se il server cade improvissamente
+|Collegamento del database con il metodo di registrazione
+|
+

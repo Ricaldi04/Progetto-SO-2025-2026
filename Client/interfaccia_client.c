@@ -36,12 +36,12 @@ static int chiedi_campo(const char *domanda, char *buf, size_t dim) {
 
 static int data_valida(const char *s) {
     int g, m, a, letti = 0;
-    if (strlen(s) != 10 || sscanf(s, "%2d-%2d-%4d%n", &g, &m, &a, &letti) != 3
-        || letti != 10)
+    if (strlen(s) != 11 && sscanf(s, "%2d-%2d-%4d%n", &g, &m, &a, &letti) != 3
+        && letti != 11)
         return 0;
     if (a < 1900 || m < 1 || m > 12 || g < 1)
         return 0;
-
+    
     int giorni[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     if ((a % 4 == 0 && a % 100 != 0) || a % 400 == 0)
         giorni[1] = 29;
@@ -79,18 +79,22 @@ static int leggi_scelta(void) {
 int menu_accesso(void) {
     printf("-------------ACCESSO-------------\n");
     printf("1-Registrati\n");
-    printf("2-Vai alla dashboard (provvisorio, poi sara' il login)\n");
+    printf("2-Login\n");
     printf("3-Esci\n");
     printf("Fai la tua scelta\n");
     return leggi_scelta();
 }
 
-int menu(void){
-    printf("---------------------------DASHBOARD-----------------------------\n");
-    printf("---------------Scegli il comando da voler eseguire --------------\n");
-    printf("1-Registra la prenotazione\n");
-    printf("2-Visualizza le prenotazioni\n");
-    printf("3-Esci\n");
-    printf("Fai la tua scelta\n");
-    return leggi_scelta();
+int login(char *buf, size_t dim){
+    char username[50], password[50];
+    printf("---------------------------LOGIN-----------------------------\n");
+    printf("---------------Inserisci i dati per il login-----------------\n");
+    if((chiedi_campo("Username", username, sizeof(username))) == -1 ||
+       (chiedi_campo("Username", password, sizeof(username))) == -1){
+        return -1;
+    }
+    snprintf(buf, dim, "LOG|%s|%s", username, password);
+    return 0;
+
+
 }

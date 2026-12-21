@@ -4,7 +4,7 @@
 #include <sys/file.h>
 #include "../generalHeaders/prenotazione.h"
 
-#define FILE_UTENTI "utenti.txt"
+#define FILE_UTENTI "Database/credenziali-db"
 #define ID_MIN 1000
 #define ID_MAX 9999
 
@@ -33,7 +33,7 @@ void registra_utente(char *richiesta, char *risposta, size_t dim) {
     FILE *f = fopen(FILE_UTENTI, "a+"); // crea il file se non esiste
     if (f == NULL) {
         perror("Apertura file utenti");
-        snprintf(risposta, dim, "ERR|Errore del server");
+        snprintf(risposta, dim, "ERR|Errore nell' apertura del file");
         return;
     }
 
@@ -88,4 +88,8 @@ void registra_utente(char *richiesta, char *risposta, size_t dim) {
         snprintf(risposta, dim, "OK|%d", u.id);
 
     fclose(f);
+}
+
+void controlla_login(){
+
 }
