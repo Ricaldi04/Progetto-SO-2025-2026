@@ -48,7 +48,7 @@ int main(void){
             UTENTE sessione;
             int autenticato = 0;    
             //Cosi abbiamo che il server abbia una sessione con i dati dell'utente 
-            //e un valore che permette di definire un autenticazione
+            //e un valore che permette di definire un autenticazione(che pero ancora non e utilizzato)
             memset(&sessione, 0, sizeof(sessione));
 
 
