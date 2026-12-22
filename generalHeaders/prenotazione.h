@@ -22,7 +22,6 @@ typedef struct{
     int id;
     char username [MAX_STR];
     char password [MAX_STR];
-    char codice_fiscale[17];
     char data_nascita[11];  // GG-MM-AAAA
     char luogo_nascita[MAX_STR];
     RUOLO ruolo; // Standard o admin

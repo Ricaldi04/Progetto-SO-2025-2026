@@ -90,7 +90,7 @@ int login(char *buf, size_t dim){
     printf("---------------------------LOGIN-----------------------------\n");
     printf("---------------Inserisci i dati per il login-----------------\n");
     if((chiedi_campo("Username", username, sizeof(username))) == -1 ||
-       (chiedi_campo("Username", password, sizeof(username))) == -1){
+       (chiedi_campo("Password", password, sizeof(username))) == -1){
         return -1;
     }
     snprintf(buf, dim, "LOG|%s|%s", username, password);
@@ -98,3 +98,16 @@ int login(char *buf, size_t dim){
 
 
 }
+
+int menu_op(){
+    printf("---------------------------BENTORNATO-----------------------------\n");
+    printf("-----------------Scegli l'operazione che vuoi fare-----------------\n");
+    printf("1-Inserisci una nuova prenotazione\n");
+    printf("2-Visualizza le tue prenotazioni\n");
+    printf("3-Esci\n");
+    printf("Fai la tua scelta\n");
+    return leggi_scelta();
+
+}
+
+
