@@ -8,6 +8,7 @@
 #include <signal.h>
 #include "../generalHeaders/autenticazione.h"
 #include "../Client/clientHeaders/rete.h"
+#include "../generalHeaders/prenotazione.h"
 
 #define SERVERPORT 8080
 
@@ -44,17 +45,26 @@ int main(void){
             char richiesta[512];
             // Legge dal cliente finché resta collegato
 
+            UTENTE sessione;
+            int autenticato = 0;    
+            //Cosi abbiamo che il server abbia una sessione con i dati dell'utente 
+            //e un valore che permette di definire un autenticazione
+            memset(&sessione, 0, sizeof(sessione));
+
+
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
                 char risposta[512] = "OK"; // Provvisoria per gli altri comandi
 
-                if (strncmp(richiesta, "REG|", 4) == 0)
-                    registra_utente(richiesta, risposta, sizeof(risposta));
+                if (strncmp(richiesta, "REG|", 4) == 0){ 
+                    registra_utente(richiesta, risposta, sizeof(risposta),&sessione);
+                    autenticato = 1;
+                }
                 else if((strncmp(richiesta, "LOG|", 4) == 0)){
-                    controlla_login(richiesta, risposta, sizeof(risposta)); 
+                    gestione_login(richiesta, risposta, sizeof(risposta), &sessione); 
+                    autenticato = 1;
                 }
                 else
-                    printf("Ricevuto: %s\n", richiesta); // REG non si stampa: ha la password
-
+                    printf("Ricevuto: %s\n", richiesta); 
                 if (invia(ClientFd, risposta) == -1)
                     break;
             }

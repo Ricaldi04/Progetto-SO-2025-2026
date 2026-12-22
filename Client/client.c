@@ -41,7 +41,7 @@ int main(void)
                 return 1;
             }
             if (strncmp(risposta, "OK|", 3) == 0)
-                {printf("Registrazione completata! Il tuo ID è %s\n", risposta + 3);
+                {printf("Registrazione completata! Salve %s\n", risposta + 3);
                 autenticato=1;}
             else if (strncmp(risposta, "ERR|", 4) == 0)
                 printf("Registrazione fallita: %s\n", risposta + 4);
@@ -79,31 +79,29 @@ int main(void)
             continue;
         }
     }
-    /*
-        while ((scelta = menu()) != 3) {
-         const char *comando;
+     
+    while ((scelta = menu_op()) != 3) {
 
          switch(scelta) {
              case 1:
-                 comando = "NEW";
+                 // comando = "NUova prenotazione";
                  break;
              case 2:
-                 comando = "LIST";
+                 // comando = "Elencare le prenotaizoni";
                  break;
              default:
                  continue;
          }
-
-         if (invia(fd, comando) == -1 ||
+    }
+    /*     if (invia(fd, comando) == -1 ||
              ricevi(fd, risposta, sizeof(risposta)) == -1) {
                  puts("Connessione persa");
                  break;
              }
          printf("Risposta del server: %s\n", risposta);
         }
+    
     */
-
-    printf("Se vedi questo messaggio vuol dire che ti sei autentica oppue registrata");
     close(fd);
     return 0;
 }
