@@ -14,7 +14,7 @@
 static int riga_a_utente(const char *riga, UTENTE *u){
     int id,ruolo;
     char username[MAX_STR], password[MAX_STR], luogo[MAX_STR], data_di_nascita[11];
-    if( sscanf(riga,"%d|%49[^|]|%49[^|]|%49[^|]|%49[^|]|%d",&id, username, password, luogo, data_di_nascita, &ruolo) == -6){
+    if( sscanf(riga,"%d|%49[^|]|%49[^|]|%49[^|]|%49[^|]|%d",&id, username, password, luogo, data_di_nascita, &ruolo) != 6){
         return -1;
     }
     memset(u,0,sizeof(*u));
@@ -200,6 +200,7 @@ int gestione_login(char *richiesta, char *risposta, int dim, UTENTE *sessione){
         break;
     }
     return 0;
+
     
 }
 

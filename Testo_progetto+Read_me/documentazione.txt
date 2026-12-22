@@ -174,3 +174,35 @@ A cosa serve:** definisce come sono fatti un utente e una prenotazione. L'utente
 |Collegamento del database con il metodo di registrazione
 |Rilasciare al client, l' id, username e la password 
 
+22 / 12 /2026
+Aggiunta di 3 metodi all'interno di autenticazione,per permette di :
+- Trasformare una riga di dati con username, password, data di nascita e luogo
+a una struttura del tipo UTENTE
+- db_ricerca_utente che permette la ricerca di un utente all'interno del 
+database
+- db_salva_utente che permette l'inserimento di un utente all'interno
+del database 
+Questi 3 rappresentano i metodi che lavorano con il database
+
+- controlla_login() che permette tramite UTENTE di controllare se
+username e password inseriti dsono corretti
+
+E poi abbiamo gli altri:
+- campo_valido()
+-registra_utente()
+-gestione_login()
+Essi sono metodi che utilizzano le informazioni da parte di richiesta 
+e le trasformano in struct, per poterli inserire all'interno del db.
+Essi utilizzano i metodi definiti precedentemente.
+
+In server ho inserito UTENTE sessione e il valore autenticato
+sessione --> Permette di mantenere le informazioni dell'utente che si e appena registrato oppure loggato, cosi da poter eseguire le future azioni delle prenotazioni 
+in maniera piu semplice
+autenticato --> Permette di notificare se l'utente si e loggato o meno, ma per adesso non serve
+
+In client.c ho aggiunto un nuovo while con menu_op(). IL client entrara li solo se l'utente e stato loggato oppure si e registrato. Da qui potra 
+scegliere le prossime istruzioni che vorra fare
+
+In intestazione_client ho aggiunto il metodo menu_op che permette di stampare al client un piccolo menu per fare le scelte 
+delle prossime istruzioni da fare
+
