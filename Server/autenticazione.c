@@ -196,7 +196,7 @@ int gestione_login(char *richiesta, char *risposta, int dim, UTENTE *sessione){
         *sessione = u;
         return 1;
     case LOGIN_CREDENZIALI_ERRATE:
-        snprintf(risposta, dim, "ERR| Credenziali errate");
+        snprintf(risposta, dim, "ERR|Credenziali errate");
         break;
     }
     return 0;

@@ -27,13 +27,19 @@ typedef struct{
     RUOLO ruolo; // Standard o admin
 } UTENTE;
 
+typedef struct{
+    int id;
+    char nome[MAX_STR];
+    char cognome[MAX_STR];
+} MEDICO;
+
 typedef struct {
     unsigned int id_prenotazione;
     char data[11];
     char ora_inizio[6];
     char ora_fine [6];
     char richiedente[MAX_STR]; // username basta per identificare paziente
-    char nota[MAX_NOTA];
+    MEDICO Medico[MAX_STR];
     STATO stato;
 } PRENOTAZIONE;
 

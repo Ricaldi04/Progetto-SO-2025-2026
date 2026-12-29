@@ -9,6 +9,7 @@
 #include "../generalHeaders/autenticazione.h"
 #include "../Client/clientHeaders/rete.h"
 #include "../generalHeaders/prenotazione.h"
+#include "serverHeaders/risorse.h"
 
 #define SERVERPORT 8080
 
@@ -62,6 +63,9 @@ int main(void){
                 else if((strncmp(richiesta, "LOG|", 4) == 0)){
                     gestione_login(richiesta, risposta, sizeof(risposta), &sessione); 
                     autenticato = 1;
+                }
+                else if((strncmp(richiesta, "MED|", sizeof(richiesta))) == 0){
+                    invia_medici(ClientFd);
                 }
                 else
                     printf("Ricevuto: %s\n", richiesta); 

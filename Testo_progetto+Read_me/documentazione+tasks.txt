@@ -212,7 +212,16 @@ CARLO
 
 ANDREA
 - Operazione client standard: invia nuove richieste + consultazione di quelle esistenti
+28/12/2026
+Stampa dei medici disponibili(risorse) al client quando li richiede
+Modifica del metodo "leggi scelta()" visto che se inserivo un valore maggiore di 3, mi dava -1, infatti se volevo selezionare un ID 
+>= di 3, mi dava errore. 
+Compilazione della prenotazione
+
+
 - Controllo struttura prenotazione + altri campi?
+
+
 
 CI RIAGGIORNIAMO DA QUI
 - Server: gestione richiesta (admin e client standard)

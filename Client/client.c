@@ -40,6 +40,7 @@ int main(void)
                 close(fd);
                 return 1;
             }
+            memset(comando, 0, sizeof(comando));
             if (strncmp(risposta, "OK|", 3) == 0)
                 {printf("Registrazione completata! Salve %s\n", risposta + 3);
                 autenticato=1;}
@@ -61,6 +62,7 @@ int main(void)
                 close(fd);
                 return 1;
             }
+            memset(comando, 0, sizeof(comando));
             if (strncmp(risposta, "OK|", 3) == 0){
                 printf("Login eseguito con successo! (%s)\n", risposta + 3);
                 autenticato = 1;
@@ -75,15 +77,19 @@ int main(void)
             close(fd);
             exit(0);
         default:
-            printf("Carattere non valido, riprova per favore\n");
+            printf("Carattere o numero non valido, riprova per favore\n");
             continue;
         }
     }
      
     while ((scelta = menu_op()) != 3) {
-
          switch(scelta) {
              case 1:
+                    if(inse_prenotazione(fd, comando, sizeof(comando)) == -1){
+                        printf("Errore nella richiesta di una nuova prenotazione \n");
+                        printf("Torna nel menu delle operazioni");
+                    }
+                    // invia(fd, comando);
                  // comando = "NUova prenotazione";
                  break;
              case 2:
