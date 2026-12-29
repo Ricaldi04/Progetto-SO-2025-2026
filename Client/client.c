@@ -8,6 +8,7 @@
 #include <signal.h>
 #include "./clientHeaders/rete.h"
 #include "./clientHeaders/intestazione_client.h"
+#include "../generalHeaders/prenotazione.h" // per RUOLO_ADMIN
 
 #define SERVERPORT 8080
 #define SERVERADDRESS "127.0.0.1"
@@ -22,6 +23,7 @@ int main(void)
     int scelta;
     char comando[512];
     int autenticato = 0;
+    int ruolo = RUOLO_USER_STANDARD; // chi si registra è sempre utente standard
 
     /* Menu di accesso: 2 passa alla dashboard, 3 esce */
     while (!autenticato)
@@ -63,6 +65,8 @@ int main(void)
             }
             if (strncmp(risposta, "OK|", 3) == 0){
                 printf("Login eseguito con successo! (%s)\n", risposta + 3);
+                // risposta = OK|id|username|ruolo : %*  salta i campi che non servono
+                sscanf(risposta, "OK|%*d|%*[^|]|%d", &ruolo);
                 autenticato = 1;
                 //metodo di mostrare il menu delle operazioni
             }
@@ -79,29 +83,28 @@ int main(void)
             continue;
         }
     }
-     
-    while ((scelta = menu_op()) != 3) {
 
-         switch(scelta) {
-             case 1:
-                 // comando = "NUova prenotazione";
-                 break;
-             case 2:
-                 // comando = "Elencare le prenotaizoni";
-                 break;
-             default:
-                 continue;
-         }
-    }
-    /*     if (invia(fd, comando) == -1 ||
-             ricevi(fd, risposta, sizeof(risposta)) == -1) {
-                 puts("Connessione persa");
-                 break;
-             }
-         printf("Risposta del server: %s\n", risposta);
+    if (ruolo == RUOLO_ADMIN) {
+        while ((scelta = menu_admin()) != 6) {
+            if (scelta >= 1 && scelta <= 5)
+                puts("Operazione non ancora disponibile"); // prossimo punto
+            else
+                puts("Scelta non valida");
         }
-    
-    */
+    } else {
+        while ((scelta = menu_op()) != 3) {
+            switch (scelta) {
+            case 1:
+                // nuova prenotazione
+                break;
+            case 2:
+                // elenco prenotazioni
+                break;
+            default:
+                continue;
+            }
+        }
+    }
     close(fd);
     return 0;
 }

@@ -41,7 +41,7 @@ static int data_valida(const char *s) {
         return 0;
     if (a < 1900 || m < 1 || m > 12 || g < 1)
         return 0;
-    
+
     int giorni[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     if ((a % 4 == 0 && a % 100 != 0) || a % 400 == 0)
         giorni[1] = 29;
@@ -110,4 +110,19 @@ int menu_op(){
 
 }
 
-
+/* Menu dell'amministratore: le operazioni previste dal progetto */
+int menu_admin(void){
+    printf("-------------AMMINISTRATORE-------------\n");
+    printf("1-Visualizza tutte le prenotazioni\n");
+    printf("2-Approva una richiesta\n");
+    printf("3-Rifiuta una richiesta\n");
+    printf("4-Modifica lo stato di una prenotazione\n");
+    printf("5-Controlla i conflitti\n");
+    printf("6-Esci\n");
+    printf("Fai la tua scelta\n");
+    int scelta = leggi_scelta();
+    // a input finito leggi_scelta restituisce 3, che qui non significa "esci"
+    if (feof(stdin))
+        return 6;
+    return scelta;
+}

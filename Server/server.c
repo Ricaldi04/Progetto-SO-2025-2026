@@ -46,8 +46,8 @@ int main(void){
             // Legge dal cliente finché resta collegato
 
             UTENTE sessione;
-            int autenticato = 0;    
-            //Cosi abbiamo che il server abbia una sessione con i dati dell'utente 
+            int autenticato = 0;
+            //Cosi abbiamo che il server abbia una sessione con i dati dell'utente
             //e un valore che permette di definire un autenticazione(che pero ancora non e utilizzato)
             memset(&sessione, 0, sizeof(sessione));
 
@@ -55,16 +55,18 @@ int main(void){
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
                 char risposta[512] = "OK"; // Provvisoria per gli altri comandi
 
-                if (strncmp(richiesta, "REG|", 4) == 0){ 
-                    registra_utente(richiesta, risposta, sizeof(risposta),&sessione);
+                if (strncmp(richiesta, "REG|", 4) == 0){
+                    // autenticato diventa 1 solo se la registrazione riesce
+                    if (registra_utente(richiesta, risposta, sizeof(risposta),&sessione) == 1)
                     autenticato = 1;
                 }
                 else if((strncmp(richiesta, "LOG|", 4) == 0)){
-                    gestione_login(richiesta, risposta, sizeof(risposta), &sessione); 
+                    // se il login riesce, sessione contiene anche il ruolo dell'utente
+                    if (gestione_login(richiesta, risposta, sizeof(risposta), &sessione) == 1)
                     autenticato = 1;
                 }
                 else
-                    printf("Ricevuto: %s\n", richiesta); 
+                    printf("Ricevuto: %s\n", richiesta);
                 if (invia(ClientFd, risposta) == -1)
                     break;
             }
