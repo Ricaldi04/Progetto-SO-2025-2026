@@ -15,6 +15,76 @@
 
 int setupConnection(void);
 
+/* Legge n righe successive dal socket e le stampa a schermo */
+static void stampa_righe_risposta(int sock_fd, int n, const char *prefisso_atteso) {
+    char riga[512];
+    for (int i = 0; i < n; i++) {
+        if (ricevi(sock_fd, riga, sizeof(riga)) == -1) {
+            printf("Errore ricezione dati dal server.\n");
+            return;
+        }
+        /* Stampa la riga anche se il prefisso non combacia, così non si perde l'avviso */
+        if (prefisso_atteso == NULL || strncmp(riga, prefisso_atteso, strlen(prefisso_atteso)) == 0)
+            printf("%s\n", riga);
+        else
+            printf("Risposta inattesa: %s\n", riga);
+    }
+}
+
+/* Gestisce le operazioni del menu amministratore (voci 1..5) */
+static void esegui_comando_admin(int sock_fd, int scelta) {
+    char cmd[128];
+    char resp[512];
+    unsigned int id = 0;
+    int stato = 0;
+
+    switch (scelta) {
+        case 1: /* Visualizza tutte le prenotazioni */
+            snprintf(cmd, sizeof(cmd), "ADM_LIST");
+            break;
+
+        case 2: /* Approva prenotazione */
+            if (chiedi_id_prenotazione(&id) != 0)
+                return;
+            snprintf(cmd, sizeof(cmd), "ADM_APP|%u", id);
+            break;
+
+        case 3: /* Rifiuta prenotazione */
+            if (chiedi_id_prenotazione(&id) != 0)
+                return;
+            snprintf(cmd, sizeof(cmd), "ADM_RIF|%u", id);
+            break;
+
+        case 4: /* Modifica stato prenotazione */
+            if (chiedi_id_prenotazione(&id) != 0 || chiedi_stato_prenotazione(&stato) != 0)
+                return;
+            snprintf(cmd, sizeof(cmd), "ADM_MOD|%u|%d", id, stato);
+            break;
+
+        case 5: /* Verifica conflitti */
+            snprintf(cmd, sizeof(cmd), "ADM_CONF");
+            break;
+
+        default:
+            puts("Scelta non valida");
+            return;
+    }
+
+    if (invia(sock_fd, cmd) == -1 || ricevi(sock_fd, resp, sizeof(resp)) == -1) {
+        printf("Errore di comunicazione con il server.\n");
+        return;
+    }
+
+    printf("%s\n", resp);
+
+    /* Per ADM_LIST e ADM_CONF il server invia OK|<n> seguito da n righe */
+    int n = 0;
+    if ((scelta == 1 || scelta == 5) && sscanf(resp, "OK|%d", &n) == 1 && n > 0) {
+        const char *pref = (scelta == 1) ? "PREN|" : "CONF|";
+        stampa_righe_risposta(sock_fd, n, pref);
+    }
+}
+
 int main(void)
 {
     signal(SIGPIPE, SIG_IGN);
@@ -42,9 +112,10 @@ int main(void)
                 close(fd);
                 return 1;
             }
-            if (strncmp(risposta, "OK|", 3) == 0)
-                {printf("Registrazione completata! Salve %s\n", risposta + 3);
-                autenticato=1;}
+            if (strncmp(risposta, "OK|", 3) == 0) {
+                printf("Registrazione completata! Salve %s\n", risposta + 3);
+                autenticato = 1;
+            }
             else if (strncmp(risposta, "ERR|", 4) == 0)
                 printf("Registrazione fallita: %s\n", risposta + 4);
             else
@@ -63,12 +134,11 @@ int main(void)
                 close(fd);
                 return 1;
             }
-            if (strncmp(risposta, "OK|", 3) == 0){
+            if (strncmp(risposta, "OK|", 3) == 0) {
                 printf("Login eseguito con successo! (%s)\n", risposta + 3);
-                // risposta = OK|id|username|ruolo : %*  salta i campi che non servono
+                // risposta = OK|id|username|ruolo : %* salta i campi che non servono
                 sscanf(risposta, "OK|%*d|%*[^|]|%d", &ruolo);
                 autenticato = 1;
-                //metodo di mostrare il menu delle operazioni
             }
             else if (strncmp(risposta, "ERR|", 4) == 0)
                 printf("Login : %s\n", risposta + 4);
@@ -86,10 +156,7 @@ int main(void)
 
     if (ruolo == RUOLO_ADMIN) {
         while ((scelta = menu_admin()) != 6) {
-            if (scelta >= 1 && scelta <= 5)
-                puts("Operazione non ancora disponibile"); // prossimo punto
-            else
-                puts("Scelta non valida");
+            esegui_comando_admin(fd, scelta);
         }
     } else {
         while ((scelta = menu_op()) != 3) {

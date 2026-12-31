@@ -9,6 +9,7 @@
 #include "../generalHeaders/autenticazione.h"
 #include "../Client/clientHeaders/rete.h"
 #include "../generalHeaders/prenotazione.h"
+#include "./serverHeaders/prenotazioni_db.h"
 
 #define SERVERPORT 8080
 
@@ -16,9 +17,7 @@ int setupconnectionServer(void);
 
 int main(void){
     signal(SIGCHLD, SIG_IGN); // Processi figli terminati non restano zombie
-    signal(SIGPIPE, SIG_IGN); /* Scrittura su connessione che non può ricevere
-                                nel caso in cui il client fosse stato già chiuso
-                                */
+    signal(SIGPIPE, SIG_IGN); // Evita terminazione su scrittura verso client disconnesso
 
     int Server_fd = setupconnectionServer();
     struct sockaddr_in Client_address;
@@ -26,9 +25,9 @@ int main(void){
 
     while(1){
         socklen_t Clientlen = sizeof(Client_address);
-        ClientFd = accept( Server_fd, (struct sockaddr *) &Client_address, &Clientlen);
+        ClientFd = accept(Server_fd, (struct sockaddr *) &Client_address, &Clientlen);
         if (ClientFd == -1){
-            perror("Errore in accept :" );
+            perror("Errore in accept :");
             continue;
         }
 
@@ -43,31 +42,35 @@ int main(void){
             printf("Un client si è connesso al socket %d\n", ClientFd);
 
             char richiesta[512];
-            // Legge dal cliente finché resta collegato
-
             UTENTE sessione;
             int autenticato = 0;
-            //Cosi abbiamo che il server abbia una sessione con i dati dell'utente
-            //e un valore che permette di definire un autenticazione(che pero ancora non e utilizzato)
             memset(&sessione, 0, sizeof(sessione));
 
-
             while (ricevi(ClientFd, richiesta, sizeof(richiesta)) == 0) {
-                char risposta[512] = "OK"; // Provvisoria per gli altri comandi
+                char risposta[512] = "OK"; // Provvisoria per comandi non ancora gestiti
 
                 if (strncmp(richiesta, "REG|", 4) == 0){
-                    // autenticato diventa 1 solo se la registrazione riesce
-                    if (registra_utente(richiesta, risposta, sizeof(risposta),&sessione) == 1)
-                    autenticato = 1;
+                    if (registra_utente(richiesta, risposta, sizeof(risposta), &sessione) == 1)
+                        autenticato = 1;
                 }
-                else if((strncmp(richiesta, "LOG|", 4) == 0)){
-                    // se il login riesce, sessione contiene anche il ruolo dell'utente
+                else if (strncmp(richiesta, "LOG|", 4) == 0){
                     if (gestione_login(richiesta, risposta, sizeof(risposta), &sessione) == 1)
-                    autenticato = 1;
+                        autenticato = 1;
                 }
-                else
+                else if (strncmp(richiesta, "ADM_", 4) == 0){
+                    // Controllo server-side: solo utente autenticato con ruolo ADMIN
+                    if (!autenticato || sessione.ruolo != RUOLO_ADMIN) {
+                        snprintf(risposta, sizeof(risposta), "ERR|Non autorizzato");
+                    } else {
+                        gestione_admin_comando(richiesta, ClientFd, risposta, sizeof(risposta));
+                    }
+                }
+                else {
                     printf("Ricevuto: %s\n", richiesta);
-                if (invia(ClientFd, risposta) == -1)
+                }
+
+                // Se risposta è vuota, le righe sono già state inviate (es. ADM_LIST / ADM_CONF)
+                if (risposta[0] != '\0' && invia(ClientFd, risposta) == -1)
                     break;
             }
             close(ClientFd);
@@ -82,30 +85,23 @@ int main(void){
  * Viene creato il socket e messo in ascolto
  */
 int setupconnectionServer(void){
-     int ServerFd;
+    int ServerFd;
+    struct sockaddr_in Server_address;
 
-    // Descrittore e indirizzo del server
-    struct sockaddr_in Server_address ;
-
-    // AF_INET = IPv4, SOCK_STREAM = TCP
-    if ( (ServerFd = socket(AF_INET, SOCK_STREAM,0)) ==-1){
+    if ((ServerFd = socket(AF_INET, SOCK_STREAM, 0)) == -1){
         perror("Errore creazione socket");
         exit(EXIT_FAILURE);
     }
 
-    // Riavviare il server sulla stessa porta
     int si = 1;
     setsockopt(ServerFd, SOL_SOCKET, SO_REUSEADDR, &si, sizeof(si));
-    memset(&Server_address, 0, sizeof(Server_address)); /* Scrive zero in tutti i byte della struct.
-        Senza, i campi che non assegni conterrebbero valori casuali.
-        Gli argomenti sono: dove scrivere, che valore, quanti byte.
-        */
+    memset(&Server_address, 0, sizeof(Server_address));
 
     Server_address.sin_family = AF_INET;
-    Server_address.sin_addr.s_addr= htonl(INADDR_ANY);
-    Server_address.sin_port= htons(SERVERPORT);
+    Server_address.sin_addr.s_addr = htonl(INADDR_ANY);
+    Server_address.sin_port = htons(SERVERPORT);
 
-    if (bind( ServerFd, (struct sockaddr *) &Server_address, sizeof(Server_address)) == -1){
+    if (bind(ServerFd, (struct sockaddr *) &Server_address, sizeof(Server_address)) == -1){
         perror("Errore della bind");
         exit(EXIT_FAILURE);
     }
